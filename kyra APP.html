@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Modern Habit Tracker</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family: Inter, Arial, sans-serif;
+    }
+
+    body{
+      background:
+      radial-gradient(circle at top left, #dfe9ff, transparent 30%),
+      radial-gradient(circle at bottom right, #ffdff2, transparent 30%),
+      #f7f8fc;
+      min-height:100vh;
+      padding:30px;
+      color:#2d2d2d;
+    }
+
+    .app{
+      max-width:1200px;
+      margin:auto;
+    }
+
+    .header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:30px;
+      flex-wrap:wrap;
+      gap:15px;
+    }
+
+    .title h1{
+      font-size:2.2rem;
+      color:#222;
+    }
+
+    .title p{
+      color:#666;
+      margin-top:6px;
+    }
+
+    .stats{
+      background:white;
+      padding:18px 24px;
+      border-radius:22px;
+      box-shadow:0 10px 30px rgba(0,0,0,0.06);
+      min-width:220px;
+    }
+
+    .stats h2{
+      font-size:2rem;
+      color:#7b61ff;
+    }
+
+    .stats p{
+      color:#777;
+      margin-top:5px;
+    }
+
+    .tracker{
+      background:rgba(255,255,255,0.75);
+      backdrop-filter:blur(12px);
+      border:1px solid rgba(255,255,255,0.4);
+      padding:28px;
+      border-radius:30px;
+      box-shadow:0 20px 50px rgba(0,0,0,0.08);
+      overflow-x:auto;
+    }
+
+    .months{
+      display:grid;
+      grid-template-columns:repeat(12, 1fr);
+      margin-left:180px;
+      margin-bottom:15px;
+      gap:4px;
+      min-width:1000px;
+    }
+
+    .month{
+      font-size:12px;
+      color:#777;
+      text-align:center;
+      font-weight:600;
+    }
+
+    .habit-row{
+      display:flex;
+      align-items:center;
+      margin-bottom:22px;
+      min-width:1200px;
+    }
+
+    .habit-info{
+      width:170px;
+      padding-right:15px;
+    }
+
+    .habit-info h3{
+      font-size:16px;
+      margin-bottom:8px;
+    }
+
+    .progress-wrapper{
+      width:100%;
+      height:10px;
+      background:#ececf6;
+      border-radius:20px;
+      overflow:hidden;
+    }
+
+    .progress{
+      height:100%;
+      border-radius:20px;
+      transition:0.3s;
+      background:linear-gradient(90deg,#7b61ff,#9ad7ff);
+    }
+
+    .percentage{
+      font-size:12px;
+      color:#777;
+      margin-top:6px;
+    }
+
+    .calendar{
+      display:grid;
+      grid-template-columns:repeat(52, 16px);
+      gap:5px;
+    }
+
+    .day{
+      width:16px;
+      height:16px;
+      border-radius:5px;
+      background:#e9eaf3;
+      cursor:pointer;
+      transition:0.2s;
+    }
+
+    .day:hover{
+      transform:scale(1.15);
+    }
+
+    .day.active{
+      background:linear-gradient(135deg,#7b61ff,#8ee3ff);
+      box-shadow:0 0 10px rgba(123,97,255,0.35);
+    }
+
+    .legend{
+      display:flex;
+      justify-content:flex-end;
+      align-items:center;
+      gap:10px;
+      margin-top:25px;
+      color:#777;
+      font-size:13px;
+    }
+
+    .legend-box{
+      width:15px;
+      height:15px;
+      border-radius:4px;
+    }
+
+    .light{
+      background:#e9eaf3;
+    }
+
+    .dark{
+      background:linear-gradient(135deg,#7b61ff,#8ee3ff);
+    }
+
+    @media(max-width:768px){
+
+      .title h1{
+        font-size:1.7rem;
+      }
+
+      .habit-info{
+        width:140px;
+      }
+
+      .calendar{
+        grid-template-columns:repeat(52, 14px);
+      }
+
+      .day{
+        width:14px;
+        height:14px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <div class="header">
+
+    <div class="title">
+      <h1>✨ Habit Tracker</h1>
+      <p>Track your consistency across the year</p>
+    </div>
+
+    <div class="stats">
+      <h2 id="overallScore">0%</h2>
+      <p>Overall Completion</p>
+    </div>
+
+  </div>
+
+  <div class="tracker">
+
+    <div class="months">
+      <div class="month">Jan</div>
+      <div class="month">Feb</div>
+      <div class="month">Mar</div>
+      <div class="month">Apr</div>
+      <div class="month">May</div>
+      <div class="month">Jun</div>
+      <div class="month">Jul</div>
+      <div class="month">Aug</div>
+      <div class="month">Sep</div>
+      <div class="month">Oct</div>
+      <div class="month">Nov</div>
+      <div class="month">Dec</div>
+    </div>
+
+    <div id="habitContainer"></div>
+
+    <div class="legend">
+      <span>Less</span>
+      <div class="legend-box light"></div>
+      <div class="legend-box dark"></div>
+      <span>More</span>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+const habits = [
+  "💧 Drink Water",
+  "🏃 Exercise",
+  "📚 Read",
+  "🧘 Meditation"
+];
+
+const totalWeeks = 52;
+
+const container = document.getElementById("habitContainer");
+
+function loadData(){
+  return JSON.parse(localStorage.getItem("modernHabitTracker")) || {};
+}
+
+function saveData(data){
+  localStorage.setItem("modernHabitTracker", JSON.stringify(data));
+}
+
+const data = loadData();
+
+function createTracker(){
+
+  habits.forEach((habit, habitIndex)=>{
+
+    const row = document.createElement("div");
+    row.className = "habit-row";
+
+    const info = document.createElement("div");
+    info.className = "habit-info";
+
+    info.innerHTML = `
+      <h3>${habit}</h3>
+      <div class="progress-wrapper">
+        <div class="progress" id="progress-${habitIndex}"></div>
+      </div>
+      <div class="percentage" id="percent-${habitIndex}">
+        0%
+      </div>
+    `;
+
+    const calendar = document.createElement("div");
+    calendar.className = "calendar";
+
+    for(let week = 0; week < totalWeeks; week++){
+
+      const square = document.createElement("div");
+      square.className = "day";
+
+      const key = `${habitIndex}-${week}`;
+
+      if(data[key]){
+        square.classList.add("active");
+      }
+
+      square.addEventListener("click", ()=>{
+
+        square.classList.toggle("active");
+
+        data[key] = square.classList.contains("active");
+
+        saveData(data);
+
+        updateHabitProgress(habitIndex);
+        updateOverallScore();
+
+      });
+
+      calendar.appendChild(square);
+
+    }
+
+    row.appendChild(info);
+    row.appendChild(calendar);
+
+    container.appendChild(row);
+
+    updateHabitProgress(habitIndex);
+
+  });
+
+  updateOverallScore();
+
+}
+
+function updateHabitProgress(habitIndex){
+
+  let completed = 0;
+
+  for(let week = 0; week < totalWeeks; week++){
+
+    const key = `${habitIndex}-${week}`;
+
+    if(data[key]){
+      completed++;
+    }
+
+  }
+
+  const percent = Math.round((completed / totalWeeks) * 100);
+
+  document.getElementById(`progress-${habitIndex}`).style.width = percent + "%";
+
+  document.getElementById(`percent-${habitIndex}`).textContent =
+  `${completed}/${totalWeeks} completed • ${percent}%`;
+
+}
+
+function updateOverallScore(){
+
+  let total = habits.length * totalWeeks;
+  let completed = 0;
+
+  Object.values(data).forEach(value=>{
+    if(value) completed++;
+  });
+
+  const overall = Math.round((completed / total) * 100);
+
+  document.getElementById("overallScore").textContent = overall + "%";
+
+}
+
+createTracker();
+
+</script>
+
+</body>
+</html>
